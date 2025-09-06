@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Socials</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <audio id="bgAudio" src="audio/bg.mp3" preload="auto" autoplay loop></audio>
+    <section class="section-socials">
+      <div class="section-inner">
+        <h2 class="section-title">CA</h2>
+        <p class="click-hint">CLICK ON THE SCREEN ONCE</p>
+
+        <div class="card-grid">
+          <a class="social-card" href="#" aria-label="Twitter (X)">
+            <div class="view-badge" aria-label="İzlenme sayısı">3M</div>
+            <video class="social-media" autoplay muted loop playsinline preload="metadata" poster="">
+              <source src="videos/videosvideo-1.mp4" type="video/mp4" />
+            </video>
+          </a>
+
+          <a class="social-card" href="#" aria-label="Telegram">
+            <div class="view-badge" aria-label="İzlenme sayısı">4.4M</div>
+            <video class="social-media" autoplay muted loop playsinline preload="metadata" poster="">
+              <source src="videos/videosvideo-2.mp4" type="video/mp4" />
+            </video>
+          </a>
+
+          <a class="social-card" href="#" aria-label="Discord">
+            <div class="view-badge" aria-label="İzlenme sayısı">6.53M</div>
+            <video class="social-media" autoplay muted loop playsinline preload="metadata" poster="">
+              <source src="videos/videosvideo-3.mp4" type="video/mp4" />
+            </video>
+          </a>
+        </div>
+      </div>
+
+      
+    </section>
+  </body>
+  <script>
+    (function(){
+      var btn = document.getElementById('copyBtn');
+      var addr = document.getElementById('contractAddress');
+      if(btn && addr){
+        btn.addEventListener('click', function(){
+          var text = addr.textContent.trim();
+          navigator.clipboard.writeText(text).then(function(){
+            var oldTitle = btn.title;
+            btn.title = 'Kopyalandı!';
+            btn.classList.add('copied');
+            setTimeout(function(){ btn.title = oldTitle; btn.classList.remove('copied'); }, 1200);
+          }).catch(function(){ /* sessiz geç */ });
+        });
+      }
+    })();
+    // Arkaplan sesi: ilk tıklamada başlat
+    (function(){
+      var audio = document.getElementById('bgAudio');
+      if(!audio) return;
+      audio.volume = 0.6;
+      audio.muted = false;
+      
+      function startAudio(){
+        audio.play().catch(function(){});
+        // Bir kez başladıktan sonra event listener'ları kaldır
+        window.removeEventListener('click', startAudio);
+        window.removeEventListener('touchstart', startAudio);
+        window.removeEventListener('keydown', startAudio);
+      }
+      
+      // İlk tıklamada başlat
+      window.addEventListener('click', startAudio, { once: true });
+      window.addEventListener('touchstart', startAudio, { once: true });
+      window.addEventListener('keydown', startAudio, { once: true });
+      
+    })();
+    // Özel imleci çalıştırmak için: PNG'yi 32x32'ye indir, data URL olarak uygula
+    (function(){
+      var srcCandidates = ['images/cursor.png', 'cursor.png', 'images/cursor@2x.png'];
+      var src = null;
+      // mevcut olanı bulmaya çalış
+      (function pickNext(i){
+        if(i >= srcCandidates.length){ src = srcCandidates[0]; return; }
+        var test = new Image();
+        test.onload = function(){ src = srcCandidates[i]; };
+        test.onerror = function(){ pickNext(i+1); };
+        test.src = srcCandidates[i] + '?v=' + Date.now();
+      })(0);
+      var img = new Image();
+      img.onload = function(){
+        try {
+          var size = 32; // hedef boyut
+          var canvas = document.createElement('canvas');
+          canvas.width = size; canvas.height = size;
+          var ctx = canvas.getContext('2d');
+          ctx.clearRect(0,0,size,size);
+          // resmi oran bozulmadan sığdır ve ortala
+          var scale = Math.min(size / img.width, size / img.height);
+          var w = Math.round(img.width * scale);
+          var h = Math.round(img.height * scale);
+          var x = Math.round((size - w) / 2);
+          var y = Math.round((size - h) / 2);
+          ctx.drawImage(img, x, y, w, h);
+          var url = canvas.toDataURL('image/png');
+          var css = 'url(' + url + ') 16 16, auto';
+          document.documentElement.style.cursor = css;
+          document.body.style.cursor = css;
+          var clickable = document.querySelectorAll('a, button, .social-card, [role="button"], [onclick]');
+          clickable.forEach(function(el){ el.style.cursor = 'url(' + url + ') 16 16, pointer'; });
+        } catch(e) { /* sessiz */ }
+      };
+      img.onerror = function(){ /* yol hatası */ };
+      setTimeout(function(){ img.src = src || 'images/cursor.png'; }, 50);
+    })();
+
+    // İleri-geri hareket ederken arkadan gelen hafif iz efekti
+    (function(){
+      var lastTime = 0;
+      var throttle = 16; // ms
+      window.addEventListener('pointermove', function(e){
+        var now = Date.now();
+        if(now - lastTime < throttle) return; // düşük bi yoğunluk
+        lastTime = now;
+        var t = document.createElement('div');
+        t.className = 'cursor-trail';
+        t.style.left = e.clientX + 'px';
+        t.style.top = e.clientY + 'px';
+        t.style.transform = 'translate(-50%, -50%)';
+        document.body.appendChild(t);
+        setTimeout(function(){ t.remove(); }, 600);
+      });
+    })();
+  </script>
+  </html>
+
+
